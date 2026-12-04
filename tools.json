@@ -1,0 +1,301 @@
+{
+  "version": "0.1.1",
+  "server": {
+    "name": "nue",
+    "title": "Nue",
+    "instructions": "Nue is a guitar multi-effects app open on this Mac. Start with get_effect to see the open preset (its blocks, their ids and knob values) and list_devices to see every block type and the range of each knob. Change the sound with add_block, set_param, set_block_on, move_block, remove_block and set_scene; every change shows up in Nue at once and the player can undo it. Use tonal_balance to compare the output with the loaded reference (or the Nue curve) and match_tone to fit the last EQ to it. save_preset always saves a new preset, never over an existing one. Values are in the knob's own units (dB, Hz, ms, %)."
+  },
+  "tools": [
+    {
+      "name": "get_effect",
+      "title": "Read the open preset",
+      "annotations": {
+        "title": "Read the open preset",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "description": "The preset open in Nue: its name and description, the current scene, and every block in signal order with its id, type, label, whether it is on, its position (row and slot) and its knob values.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_devices",
+      "title": "List the block types",
+      "annotations": {
+        "title": "List the block types",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "description": "Every block type Nue has (amps, cabinets, pedals, delays, reverbs, modulation...): its type id, label, what it does, and each knob with its id, label, range, unit, default and choices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_param",
+      "title": "Turn a knob",
+      "annotations": {
+        "title": "Turn a knob",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Set one knob of a block to a value in the knob's own units (values outside its range are clamped). Use the block id from get_effect and the knob id from list_devices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "string",
+            "description": "Block id, from get_effect"
+          },
+          "param": {
+            "type": "string",
+            "description": "Knob id, from list_devices"
+          },
+          "value": {
+            "type": "number",
+            "description": "New value, in the knob's units"
+          }
+        },
+        "required": [
+          "block",
+          "param",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_block",
+      "title": "Add a block",
+      "annotations": {
+        "title": "Add a block",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Add a block of a type from list_devices in the first free slot after another block (default: after the end of the main chain). Returns the new block's id and where it went; use move_block to put it somewhere else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Block type id, from list_devices"
+          },
+          "after": {
+            "type": "string",
+            "description": "Id of the block it goes after (optional; default: the end of the main chain)"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "move_block",
+      "title": "Move a block",
+      "annotations": {
+        "title": "Move a block",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Move a block to another place of the grid (rows 1-2 are the main chain, left to right; rows 3-4 are parallel routes). If another block is there, the two swap places.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "string",
+            "description": "Block id, from get_effect"
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "Row, 1 to 4"
+          },
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "Slot in the row, from 1 (left)"
+          }
+        },
+        "required": [
+          "block",
+          "row",
+          "slot"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_block",
+      "title": "Remove a block",
+      "annotations": {
+        "title": "Remove a block",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Take a block out of the chain.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "string",
+            "description": "Block id, from get_effect"
+          }
+        },
+        "required": [
+          "block"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_block_on",
+      "title": "Turn a block on or off",
+      "annotations": {
+        "title": "Turn a block on or off",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Switch a block on or bypass it, in the current scene.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "string",
+            "description": "Block id, from get_effect"
+          },
+          "on": {
+            "type": "boolean",
+            "description": "true: on; false: bypassed"
+          }
+        },
+        "required": [
+          "block",
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_scene",
+      "title": "Change scene",
+      "annotations": {
+        "title": "Change scene",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Switch to one of the eight scenes (A to H). Each scene remembers which blocks are on and its knob values.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tonal_balance",
+      "title": "Compare the tone with the reference",
+      "annotations": {
+        "title": "Compare the tone with the reference",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "description": "The tonal balance of Nue's output (while something plays) and of the reference loaded in Nue (or the Nue curve if there is none), in dB per sixth-octave band, both normalized, plus their average difference in dB.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "match_tone",
+      "title": "Match the tone",
+      "annotations": {
+        "title": "Match the tone",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Fit the last EQ of the chain (or add one at the end) so the output's tonal balance gets close to the reference's. Something must be playing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "save_preset",
+      "title": "Save as a new preset",
+      "annotations": {
+        "title": "Save as a new preset",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "description": "Save the open sound as a new preset in the player's library, with a name and an optional description. Never overwrites a preset.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Preset name (up to 48 characters)"
+          },
+          "description": {
+            "type": "string",
+            "description": "What it is for or how to play it (optional)"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "undo",
+      "title": "Undo",
+      "annotations": {
+        "title": "Undo",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Undo the last change made in Nue (by Claude or by the player).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}

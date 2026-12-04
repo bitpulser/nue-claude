@@ -1,0 +1,37 @@
+Nue for Claude
+
+Let Claude build and tweak your guitar tone in Nue, the guitar multi-effects app for Mac. Claude reads the preset you have open, adds, moves and removes blocks, turns knobs, switches scenes, compares your tone with a reference and saves new presets. Every change shows up in Nue at once, is listed in its Claude tab and can be undone.
+
+Requirements: the Nue app open on the same Mac (macOS 12 or later) and Node.js 18 or later.
+
+Install in Claude Code: /plugin install nue --marketplace bitpulser/nue-claude
+
+What it runs and what it sends: this plugin starts one local MCP server, server/index.js (readable source, no dependencies). The server reads the port and a random key that the Nue app writes to ~/Library/Application Support/Nue/claude.json while it is open, and talks to the app only over 127.0.0.1. It never connects to the internet. It only changes the preset open in Nue and adds new presets to your Nue library; it never overwrites or deletes a saved preset.
+
+Privacy: nothing leaves your Mac. The plugin does not record or send your audio, does not collect data about you or your conversations, and keeps no logs.
+
+Tools:
+
+- get_effect: The preset open in Nue: its name and description, the current scene, and every block in signal order with its id, type, label, whether it is on, its position (row and slot) and its knob values.
+
+- list_devices: Every block type Nue has (amps, cabinets, pedals, delays, reverbs, modulation...): its type id, label, what it does, and each knob with its id, label, range, unit, default and choices.
+
+- set_param: Set one knob of a block to a value in the knob's own units (values outside its range are clamped). Use the block id from get_effect and the knob id from list_devices.
+
+- add_block: Add a block of a type from list_devices in the first free slot after another block (default: after the end of the main chain). Returns the new block's id and where it went; use move_block to put it somewhere else.
+
+- move_block: Move a block to another place of the grid (rows 1-2 are the main chain, left to right; rows 3-4 are parallel routes). If another block is there, the two swap places.
+
+- remove_block: Take a block out of the chain.
+
+- set_block_on: Switch a block on or bypass it, in the current scene.
+
+- set_scene: Switch to one of the eight scenes (A to H). Each scene remembers which blocks are on and its knob values.
+
+- tonal_balance: The tonal balance of Nue's output (while something plays) and of the reference loaded in Nue (or the Nue curve if there is none), in dB per sixth-octave band, both normalized, plus their average difference in dB.
+
+- match_tone: Fit the last EQ of the chain (or add one at the end) so the output's tonal balance gets close to the reference's. Something must be playing.
+
+- save_preset: Save the open sound as a new preset in the player's library, with a name and an optional description. Never overwrites a preset.
+
+- undo: Undo the last change made in Nue (by Claude or by the player).
