@@ -1,0 +1,31 @@
+{
+  "name": "nue",
+  "displayName": "Nue",
+  "version": "0.1.1",
+  "description": "Let Claude build and tweak your guitar tone in the Nue app on this Mac: read the preset, add and move blocks, turn knobs, switch scenes, match a reference and save new presets.",
+  "author": {
+    "name": "Bitpulser"
+  },
+  "keywords": [
+    "guitar",
+    "audio",
+    "effects",
+    "tone",
+    "music"
+  ],
+  "license": "MIT",
+  "repository": "https://github.com/bitpulser/nue-claude",
+  "network": {
+    "hosts": [
+      "127.0.0.1"
+    ]
+  },
+  "mcpServers": {
+    "nue": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server/index.js"
+      ]
+    }
+  }
+}

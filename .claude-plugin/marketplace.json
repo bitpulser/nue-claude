@@ -1,0 +1,16 @@
+{
+  "name": "nue",
+  "owner": {
+    "name": "Bitpulser"
+  },
+  "metadata": {
+    "description": "Let Claude build and tweak your guitar tone in the Nue app on this Mac: read the preset, add and move blocks, turn knobs, switch scenes, match a reference and save new presets."
+  },
+  "plugins": [
+    {
+      "name": "nue",
+      "source": "./",
+      "description": "Let Claude build and tweak your guitar tone in the Nue app on this Mac: read the preset, add and move blocks, turn knobs, switch scenes, match a reference and save new presets."
+    }
+  ]
+}
