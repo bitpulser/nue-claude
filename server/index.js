@@ -16,11 +16,14 @@ const HERE = path.join(__dirname, '..');
 const DEFS = JSON.parse(fs.readFileSync(path.join(HERE, 'tools.json'), 'utf8'));
 const MODERN = '2026-07-28', LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const DATA = process.env.NUE_DATA_DIR || path.join(os.homedir(), 'Library', 'Application Support', 'Nue');
-const NOT_OPEN = 'Nue is not open. Open the Nue app on this Mac and try again.';
+const NOT_OPEN = 'Nue Studio is not open. Open Nue Studio on this Mac and try again.';
+const OFF = 'Claude is disconnected in Nue Studio. To use it again, click Connect in the Claude tab of Nue Studio.';
 const RETRY_MS = 3000;
 const CACHE = { ttlMs: 300000, cacheScope: 'private' };   // MCP 2026-07-28 (SEP-2549): obligatorios en tools/list y server/discover; la lista no cambia mientras corre
 const SERVER = { name: DEFS.server.name, title: DEFS.server.title, version: DEFS.version };
-const TOOLS = DEFS.tools.map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations }));
+/* Lo que cambia el efecto lleva además el pedido del jugador (defs/claude.json › request): la pestaña Claude de Nue agrupa por él. */
+const withRequest = (schema, ro) => (ro ? schema : Object.assign({}, schema, { properties: Object.assign({}, schema.properties, DEFS.request.properties) }));
+const TOOLS = DEFS.tools.map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema: withRequest(inputSchema, annotations.readOnlyHint), annotations }));
 
 const send = (msg) => process.stdout.write(JSON.stringify(msg) + '\n');
 const result = (id, r) => send({ jsonrpc: '2.0', id, result: Object.assign({ resultType: 'complete' }, r, { _meta: { 'io.modelcontextprotocol/serverInfo': SERVER } }) });
@@ -33,6 +36,7 @@ function open() {
   return new Promise((resolve, reject) => {
     let cfg;
     try { cfg = JSON.parse(fs.readFileSync(path.join(DATA, 'claude.json'), 'utf8')); } catch (e) { reject(new Error(NOT_OPEN)); return; }
+    if (cfg.off) { reject(new Error(OFF)); return; }   // Disconnect en la pestaña Claude de Nue
     const socket = net.createConnection({ host: '127.0.0.1', port: cfg.port });
     let text = '';
     socket.setEncoding('utf8');
