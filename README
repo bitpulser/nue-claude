@@ -2,7 +2,7 @@ Nue Studio for Claude
 
 Let Claude build and tweak your guitar tone in Nue Studio, the guitar multi-effects app for Mac. Claude reads the preset you have open, adds, moves and removes blocks, turns knobs, switches scenes, starts new presets, builds Nue mode boards and sets their faders and Mixes, compares your tone with a reference and saves new presets. Every change shows up in Nue Studio at once, is listed in its AI tab and can be undone.
 
-Requirements: Nue Studio open on the same Mac (macOS 12 or later) and Node.js 18 or later.
+Requirements: Nue Studio Pro (https://phiaudio.io/nuepro/) open on the same Mac (macOS 12 or later), and Node.js 18 or later. The free edition of Nue Studio does not include the Claude connector.
 
 Install in Claude Code: /plugin install nue --marketplace bitpulser/nue-claude
 
