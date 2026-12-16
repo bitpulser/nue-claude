@@ -1,22 +1,22 @@
-Nue for Claude
+Nue Studio for Claude
 
-Let Claude build and tweak your guitar tone in Nue, the guitar multi-effects app for Mac. Claude reads the preset you have open, adds, moves and removes blocks, turns knobs, switches scenes, compares your tone with a reference and saves new presets. Every change shows up in Nue at once, is listed in its Claude tab and can be undone.
+Let Claude build and tweak your guitar tone in Nue Studio, the guitar multi-effects app for Mac. Claude reads the preset you have open, adds, moves and removes blocks, turns knobs, switches scenes, starts new presets, builds Nue mode boards and sets their faders and Mixes, compares your tone with a reference and saves new presets. Every change shows up in Nue Studio at once, is listed in its AI tab and can be undone.
 
-Requirements: the Nue app open on the same Mac (macOS 12 or later) and Node.js 18 or later.
+Requirements: Nue Studio open on the same Mac (macOS 12 or later) and Node.js 18 or later.
 
 Install in Claude Code: /plugin install nue --marketplace bitpulser/nue-claude
 
-What it runs and what it sends: this plugin starts one local MCP server, server/index.js (readable source, no dependencies). The server reads the port and a random key that the Nue app writes to ~/Library/Application Support/Nue/claude.json while it is open, and talks to the app only over 127.0.0.1. It never connects to the internet. It only changes the preset open in Nue and adds new presets to your Nue library; it never overwrites or deletes a saved preset.
+What it runs and what it sends: this plugin starts one local MCP server, server/index.js (readable source, no dependencies). The server reads the port and a random key that Nue Studio writes to ~/Library/Application Support/Nue/claude.json while it is open, and talks to the app only over 127.0.0.1. It never connects to the internet. It only changes the preset and the board open in Nue Studio and adds new presets and boards to your Nue Studio library; it never overwrites or deletes a saved preset or board.
 
-Privacy: nothing leaves your Mac. The plugin does not record or send your audio, does not collect data about you or your conversations, and keeps no logs.
+Privacy: nothing leaves your Mac. The plugin does not record or send your audio, does not collect data about you or your conversations, and keeps no logs. Disconnect, in the AI tab of Nue Studio, closes the connection: Claude cannot see or change anything until you click Connect.
 
 Tools:
 
-- get_effect: The preset open in Nue: its name and description, the current scene, and every block in signal order with its id, type, label, whether it is on, its position (row and slot) and its knob values.
+- get_effect: The preset open in Nue Studio: its name and description, the current scene, every block in signal order with its id, type, label, whether it is on, its position (row and slot) and its knob values, and the Output (block "out": its level and pan, with their ranges).
 
-- list_devices: Every block type Nue has (amps, cabinets, pedals, delays, reverbs, modulation...): its type id, label, what it does, and each knob with its id, label, range, unit, default and choices.
+- list_devices: Every block type Nue Studio has (amps, cabinets, pedals, delays, reverbs, modulation...): its type id, label, what it does, and each knob with its id, label, range, unit, default and choices.
 
-- set_param: Set one knob of a block to a value in the knob's own units (values outside its range are clamped). Use the block id from get_effect and the knob id from list_devices.
+- set_param: Set one knob of a block to a value in the knob's own units (values outside its range are clamped). Use the block id from get_effect and the knob id from list_devices; the block "out" is the Output (its level, kept per scene, and its pan).
 
 - add_block: Add a block of a type from list_devices in the first free slot after another block (default: after the end of the main chain). Returns the new block's id and where it went; use move_block to put it somewhere else.
 
@@ -26,12 +26,36 @@ Tools:
 
 - set_block_on: Switch a block on or bypass it, in the current scene.
 
-- set_scene: Switch to one of the eight scenes (A to H). Each scene remembers which blocks are on and its knob values.
+- set_scene: Switch to one of the eight scenes (A to H). Each scene remembers which blocks are on, its knob values and the Output level.
 
-- tonal_balance: The tonal balance of Nue's output (while something plays) and of the reference loaded in Nue (or the Nue curve if there is none), in dB per sixth-octave band, both normalized, plus their average difference in dB.
+- tonal_balance: The tonal balance of Nue Studio's output (while something plays) and of the reference loaded in Nue Studio (or the Nue curve if there is none), in dB per sixth-octave band, both normalized, plus their average difference in dB.
 
 - match_tone: Fit the last EQ of the chain (or add one at the end) so the output's tonal balance gets close to the reference's. Something must be playing.
 
-- save_preset: Save the open sound as a new preset in the player's library, with a name and an optional description. Never overwrites a preset.
+- new_preset: Open a new preset in Nue Studio, not saved yet: empty (only the input and the output) or a copy of a preset from list_presets. Build it with add_block and set_param, then save it with save_preset. The preset that was open stays in the player's presets, with its unsaved changes.
 
-- undo: Undo the last change made in Nue (by Claude or by the player).
+- save_preset: Save the open sound as a new preset in the player's library, with a name and an optional description. Never overwrites a preset. Gives the new preset's id (to put it on the Nue mode board).
+
+- undo: Undo the last change made in Nue Studio (by Claude or by the player).
+
+- get_board: The Nue mode board: up to 4 lines from the input to the output, each with up to 3 presets in series (block id, preset id and name, on or off, its scene and the names of its scenes), each line's fader in dB and whether it is muted, the Master fader, the Mixes (snapshots of faders, mutes, on/off and scenes) with the one chosen and whether it was changed since, whether the board has unsaved changes, and whether Nue Studio shows the board (Nue mode) or one preset (Chain).
+
+- list_presets: Every preset the player can put on the board: the player's own and the factory ones, with id, name, description and the names of their scenes.
+
+- add_board_preset: Put a preset (its id, from list_presets) on a line of the board, at a position (default: the end of the line). A line takes up to 3 presets in series; the ones after it move one place. Switches Nue Studio to Nue mode, so the player sees and hears the board.
+
+- remove_board_preset: Take a block (a preset on the board) off its line. The preset stays in the library. Switches Nue Studio to Nue mode, so the player sees and hears the board.
+
+- set_board_fader: Set the fader of a line (1 to 4) or of the Master (0), in dB from -60 to +6 (0 dB: as the preset sounds). Switches Nue Studio to Nue mode, so the player sees and hears the board.
+
+- mute_board_line: Mute a line of the board or let it sound again. Switches Nue Studio to Nue mode, so the player sees and hears the board.
+
+- set_board_block: Choose the scene (A to H) a preset on the board plays in, and switch it on or off (off: the line goes on without it). Give scene, on or both. Switches Nue Studio to Nue mode, so the player sees and hears the board.
+
+- choose_board_mix: Choose one of the board's Mixes (1 to 8): faders, mutes, on/off and scenes go to how that Mix was saved, gliding in the board's Mix time. In a Logic project the choice is recorded like the Mix parameter. Switches Nue Studio to Nue mode, so the player sees and hears the board.
+
+- save_board_mix: Save how the board sounds now (faders, mutes, on/off and scenes) into the chosen Mix, or as a new Mix (up to 8), optionally with a name. Switches Nue Studio to Nue mode, so the player sees and hears the board.
+
+- new_board: Start a new, empty Nue mode board, optionally with a name and a description. The board that was open goes to undo: if get_board says it has unsaved changes, save it first with save_board or ask the player. Switches Nue Studio to Nue mode, so the player sees and hears the board.
+
+- save_board: Save the open Nue mode board as a new board in the player's Boards, with a name and an optional description. Never overwrites a board. Its presets must be saved presets (save_preset first).

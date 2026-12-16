@@ -1,9 +1,24 @@
 {
-  "version": "0.1.1",
+  "version": "0.9.0",
   "server": {
     "name": "nue",
-    "title": "Nue",
-    "instructions": "Nue is a guitar multi-effects app open on this Mac. Start with get_effect to see the open preset (its blocks, their ids and knob values) and list_devices to see every block type and the range of each knob. Change the sound with add_block, set_param, set_block_on, move_block, remove_block and set_scene; every change shows up in Nue at once and the player can undo it. Use tonal_balance to compare the output with the loaded reference (or the Nue curve) and match_tone to fit the last EQ to it. save_preset always saves a new preset, never over an existing one. Values are in the knob's own units (dB, Hz, ms, %)."
+    "title": "Nue Studio",
+    "instructions": "Nue Studio is a guitar multi-effects app open on this Mac. Start with get_effect to see the open preset (its blocks, their ids and knob values, and the Output) and list_devices to see every block type and the range of each knob. Change the sound with add_block, set_param, set_block_on, move_block, remove_block and set_scene; every change shows up in Nue Studio at once, in Chain, and the player can undo it. To build a sound from scratch, new_preset opens a new, empty preset (the one that was open stays in the player's presets, unsaved changes included). Use tonal_balance to compare the output with the loaded reference (or the Nue curve) and match_tone to fit the last EQ to it. save_preset always saves a new preset, never over an existing one, and gives its id. Values are in the knob's own units (dB, Hz, ms, %). Every tool that changes the effect also takes request and prompt: send them on every change, the same on every change made for one message of the player, so Nue Studio can file the changes under that message. Nue mode is a board of presets: get_board shows it and list_presets the presets that can go on it; add_board_preset, remove_board_preset, set_board_fader, mute_board_line, set_board_block, choose_board_mix and save_board_mix change it, in Nue mode, and undo undoes them too. To build a board from a description: new_board for a fresh one (or keep the open board to add to it), then, for each sound it needs, new_preset, build it, save_preset and add_board_preset with the id save_preset gives; presets that already exist (list_presets) can go on it too. Presets on one line play in series; each line plays in parallel with the others. Balance the lines with their faders, save_board_mix to keep how it sounds, and save_board to keep the board in the player's Boards (always as a new board)."
+  },
+  "request": {
+    "nota": "Optional arguments the MCP server adds to every tool that changes the effect (annotations.readOnlyHint false). The Nue interface groups the activity of the Claude tab by them.",
+    "properties": {
+      "request": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "A short title, at most 6 words and in the player’s language, for what the player asked in their latest message. The same on every change made for that message."
+      },
+      "prompt": {
+        "type": "string",
+        "maxLength": 280,
+        "description": "The player’s latest message, word for word (up to 280 characters). The same on every change made for that message. It stays on this Mac."
+      }
+    }
   },
   "tools": [
     {
@@ -14,7 +29,7 @@
         "readOnlyHint": true,
         "openWorldHint": false
       },
-      "description": "The preset open in Nue: its name and description, the current scene, and every block in signal order with its id, type, label, whether it is on, its position (row and slot) and its knob values.",
+      "description": "The preset open in Nue Studio: its name and description, the current scene, every block in signal order with its id, type, label, whether it is on, its position (row and slot) and its knob values, and the Output (block \"out\": its level and pan, with their ranges).",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -29,7 +44,7 @@
         "readOnlyHint": true,
         "openWorldHint": false
       },
-      "description": "Every block type Nue has (amps, cabinets, pedals, delays, reverbs, modulation...): its type id, label, what it does, and each knob with its id, label, range, unit, default and choices.",
+      "description": "Every block type Nue Studio has (amps, cabinets, pedals, delays, reverbs, modulation...): its type id, label, what it does, and each knob with its id, label, range, unit, default and choices.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -45,7 +60,7 @@
         "destructiveHint": true,
         "openWorldHint": false
       },
-      "description": "Set one knob of a block to a value in the knob's own units (values outside its range are clamped). Use the block id from get_effect and the knob id from list_devices.",
+      "description": "Set one knob of a block to a value in the knob's own units (values outside its range are clamped). Use the block id from get_effect and the knob id from list_devices; the block \"out\" is the Output (its level, kept per scene, and its pan).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -198,7 +213,7 @@
         "destructiveHint": true,
         "openWorldHint": false
       },
-      "description": "Switch to one of the eight scenes (A to H). Each scene remembers which blocks are on and its knob values.",
+      "description": "Switch to one of the eight scenes (A to H). Each scene remembers which blocks are on, its knob values and the Output level.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -230,7 +245,7 @@
         "readOnlyHint": true,
         "openWorldHint": false
       },
-      "description": "The tonal balance of Nue's output (while something plays) and of the reference loaded in Nue (or the Nue curve if there is none), in dB per sixth-octave band, both normalized, plus their average difference in dB.",
+      "description": "The tonal balance of Nue Studio's output (while something plays) and of the reference loaded in Nue Studio (or the Nue curve if there is none), in dB per sixth-octave band, both normalized, plus their average difference in dB.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -254,6 +269,39 @@
       }
     },
     {
+      "name": "new_preset",
+      "title": "Start a new preset",
+      "annotations": {
+        "title": "Start a new preset",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "description": "Open a new preset in Nue Studio, not saved yet: empty (only the input and the output) or a copy of a preset from list_presets. Build it with add_block and set_param, then save it with save_preset. The preset that was open stays in the player's presets, with its unsaved changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 48,
+            "description": "Name of the new preset"
+          },
+          "description": {
+            "type": "string",
+            "description": "What it is for or how to play it (optional)"
+          },
+          "from": {
+            "type": "string",
+            "description": "Id of a preset to start from, from list_presets (optional; default: empty)"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "save_preset",
       "title": "Save as a new preset",
       "annotations": {
@@ -262,7 +310,7 @@
         "destructiveHint": false,
         "openWorldHint": false
       },
-      "description": "Save the open sound as a new preset in the player's library, with a name and an optional description. Never overwrites a preset.",
+      "description": "Save the open sound as a new preset in the player's library, with a name and an optional description. Never overwrites a preset. Gives the new preset's id (to put it on the Nue mode board).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -290,10 +338,314 @@
         "destructiveHint": true,
         "openWorldHint": false
       },
-      "description": "Undo the last change made in Nue (by Claude or by the player).",
+      "description": "Undo the last change made in Nue Studio (by Claude or by the player).",
       "inputSchema": {
         "type": "object",
         "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_board",
+      "title": "Read the Nue mode board",
+      "annotations": {
+        "title": "Read the Nue mode board",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "description": "The Nue mode board: up to 4 lines from the input to the output, each with up to 3 presets in series (block id, preset id and name, on or off, its scene and the names of its scenes), each line's fader in dB and whether it is muted, the Master fader, the Mixes (snapshots of faders, mutes, on/off and scenes) with the one chosen and whether it was changed since, whether the board has unsaved changes, and whether Nue Studio shows the board (Nue mode) or one preset (Chain).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_presets",
+      "title": "List the presets",
+      "annotations": {
+        "title": "List the presets",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "description": "Every preset the player can put on the board: the player's own and the factory ones, with id, name, description and the names of their scenes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_board_preset",
+      "title": "Put a preset on the board",
+      "annotations": {
+        "title": "Put a preset on the board",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Put a preset (its id, from list_presets) on a line of the board, at a position (default: the end of the line). A line takes up to 3 presets in series; the ones after it move one place. Switches Nue Studio to Nue mode, so the player sees and hears the board.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "preset": {
+            "type": "string",
+            "description": "Preset id, from list_presets"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "Line, 1 to 4 (from the top)"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "Place in the line, from 1 (first after the input); optional"
+          }
+        },
+        "required": [
+          "preset",
+          "line"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_board_preset",
+      "title": "Take a preset off the board",
+      "annotations": {
+        "title": "Take a preset off the board",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Take a block (a preset on the board) off its line. The preset stays in the library. Switches Nue Studio to Nue mode, so the player sees and hears the board.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "string",
+            "description": "Board block id, from get_board"
+          }
+        },
+        "required": [
+          "block"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_board_fader",
+      "title": "Move a fader",
+      "annotations": {
+        "title": "Move a fader",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Set the fader of a line (1 to 4) or of the Master (0), in dB from -60 to +6 (0 dB: as the preset sounds). Switches Nue Studio to Nue mode, so the player sees and hears the board.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "description": "Line 1 to 4, or 0 for the Master"
+          },
+          "db": {
+            "type": "number",
+            "minimum": -60,
+            "maximum": 6,
+            "description": "Fader level in dB"
+          }
+        },
+        "required": [
+          "line",
+          "db"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mute_board_line",
+      "title": "Mute or unmute a line",
+      "annotations": {
+        "title": "Mute or unmute a line",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Mute a line of the board or let it sound again. Switches Nue Studio to Nue mode, so the player sees and hears the board.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "Line, 1 to 4 (from the top)"
+          },
+          "muted": {
+            "type": "boolean",
+            "description": "true: muted; false: sounding"
+          }
+        },
+        "required": [
+          "line",
+          "muted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_board_block",
+      "title": "Set a board block",
+      "annotations": {
+        "title": "Set a board block",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Choose the scene (A to H) a preset on the board plays in, and switch it on or off (off: the line goes on without it). Give scene, on or both. Switches Nue Studio to Nue mode, so the player sees and hears the board.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "string",
+            "description": "Board block id, from get_board"
+          },
+          "scene": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "description": "Scene of that preset (optional)"
+          },
+          "on": {
+            "type": "boolean",
+            "description": "true: on; false: off (optional)"
+          }
+        },
+        "required": [
+          "block"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "choose_board_mix",
+      "title": "Choose a Mix",
+      "annotations": {
+        "title": "Choose a Mix",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Choose one of the board's Mixes (1 to 8): faders, mutes, on/off and scenes go to how that Mix was saved, gliding in the board's Mix time. In a Logic project the choice is recorded like the Mix parameter. Switches Nue Studio to Nue mode, so the player sees and hears the board.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mix": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "Mix number, from get_board"
+          }
+        },
+        "required": [
+          "mix"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "save_board_mix",
+      "title": "Save a Mix",
+      "annotations": {
+        "title": "Save a Mix",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Save how the board sounds now (faders, mutes, on/off and scenes) into the chosen Mix, or as a new Mix (up to 8), optionally with a name. Switches Nue Studio to Nue mode, so the player sees and hears the board.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "new": {
+            "type": "boolean",
+            "description": "true: as a new Mix; false or missing: over the chosen Mix"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name of the Mix (optional)"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "new_board",
+      "title": "Start a new board",
+      "annotations": {
+        "title": "Start a new board",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "description": "Start a new, empty Nue mode board, optionally with a name and a description. The board that was open goes to undo: if get_board says it has unsaved changes, save it first with save_board or ask the player. Switches Nue Studio to Nue mode, so the player sees and hears the board.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 48,
+            "description": "Name of the board (optional)"
+          },
+          "description": {
+            "type": "string",
+            "description": "What it is for (optional)"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "save_board",
+      "title": "Save the board",
+      "annotations": {
+        "title": "Save the board",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "description": "Save the open Nue mode board as a new board in the player's Boards, with a name and an optional description. Never overwrites a board. Its presets must be saved presets (save_preset first).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 48,
+            "description": "Board name"
+          },
+          "description": {
+            "type": "string",
+            "description": "What it is for (optional)"
+          }
+        },
+        "required": [
+          "name"
+        ],
         "additionalProperties": false
       }
     }
