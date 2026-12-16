@@ -1,10 +1,10 @@
 {
   "name": "nue",
-  "displayName": "Nue",
-  "version": "0.1.1",
-  "description": "Let Claude build and tweak your guitar tone in the Nue app on this Mac: read the preset, add and move blocks, turn knobs, switch scenes, match a reference and save new presets.",
+  "displayName": "Nue Studio",
+  "version": "0.9.0",
+  "description": "Let Claude build and tweak your guitar tone in Nue Studio on this Mac: read the preset, start new ones, add and move blocks, turn knobs, switch scenes, build boards of presets with their Mixes, match a reference and save new presets.",
   "author": {
-    "name": "Bitpulser"
+    "name": "Phi Audio"
   },
   "keywords": [
     "guitar",
@@ -14,6 +14,7 @@
     "music"
   ],
   "license": "MIT",
+  "homepage": "https://phiaudio.io",
   "repository": "https://github.com/bitpulser/nue-claude",
   "network": {
     "hosts": [

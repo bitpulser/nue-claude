@@ -1,16 +1,16 @@
 {
   "name": "nue",
   "owner": {
-    "name": "Bitpulser"
+    "name": "Phi Audio"
   },
   "metadata": {
-    "description": "Let Claude build and tweak your guitar tone in the Nue app on this Mac: read the preset, add and move blocks, turn knobs, switch scenes, match a reference and save new presets."
+    "description": "Let Claude build and tweak your guitar tone in Nue Studio on this Mac: read the preset, start new ones, add and move blocks, turn knobs, switch scenes, build boards of presets with their Mixes, match a reference and save new presets."
   },
   "plugins": [
     {
       "name": "nue",
       "source": "./",
-      "description": "Let Claude build and tweak your guitar tone in the Nue app on this Mac: read the preset, add and move blocks, turn knobs, switch scenes, match a reference and save new presets."
+      "description": "Let Claude build and tweak your guitar tone in Nue Studio on this Mac: read the preset, start new ones, add and move blocks, turn knobs, switch scenes, build boards of presets with their Mixes, match a reference and save new presets."
     }
   ]
 }
